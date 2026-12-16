@@ -331,8 +331,11 @@ options — each with a clickable `booking_url` and `google_click_url`.
 
 ### HTTP server authentication
 `fli-mcp-http` is unauthenticated unless `FLI_MCP_GITHUB_CLIENT_ID` is set,
-which enables GitHub OAuth (`fli/mcp/auth.py`, FastMCP `GitHubProvider` with
-dynamic client registration, as Claude.ai custom connectors need). It then
+which enables GitHub OAuth (`fli/mcp/auth.py`, FastMCP `OAuthProxy` against
+GitHub with dynamic client registration, as Claude.ai custom connectors need).
+Tokens are verified by identity (`GET /user`), not by the `X-OAuth-Scopes`
+header, which is enforced only when GitHub sends it — expiring OAuth-app
+tokens (mandatory for apps created from 2027-01-05) may not carry it. It then
 also requires `FLI_MCP_GITHUB_CLIENT_SECRET`, `FLI_MCP_BASE_URL` (https) and
 `FLI_MCP_GITHUB_ALLOWED_USERS` (logins or numeric ids) and refuses to start
 if any is missing — GitHub signs in *any* user, so the allowlist is what
