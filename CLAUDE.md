@@ -329,6 +329,18 @@ options — each with a clickable `booking_url` and `google_click_url`.
   user saw.
 - `currency`, `language`, `country` - Same locale knobs as `search_flights`
 
+### HTTP server authentication
+`fli-mcp-http` is unauthenticated unless `FLI_MCP_GITHUB_CLIENT_ID` is set,
+which enables GitHub OAuth (`fli/mcp/auth.py`, FastMCP `GitHubProvider` with
+dynamic client registration, as Claude.ai custom connectors need). It then
+also requires `FLI_MCP_GITHUB_CLIENT_SECRET`, `FLI_MCP_BASE_URL` (https) and
+`FLI_MCP_GITHUB_ALLOWED_USERS` (logins or numeric ids) and refuses to start
+if any is missing — GitHub signs in *any* user, so the allowlist is what
+actually restricts access. Client redirect URIs default to Claude's connector
+callbacks (`FLI_MCP_ALLOWED_REDIRECT_URIS` overrides). OAuth state lives in
+`FASTMCP_HOME` (`/app/data` in the Docker image; mount a volume there).
+`/health` stays public. Without auth on a non-loopback host, startup logs a warning.
+
 ### Error responses (`error_type` / `retryable`)
 Every tool's failure response (`success: false`) carries `error_type` (a
 stable string) and `retryable` (bool) alongside the existing free-text

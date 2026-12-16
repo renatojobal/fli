@@ -6,6 +6,7 @@ travel dates.
 """
 
 import json
+import logging
 import os
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any
@@ -2201,6 +2202,21 @@ def run_http(host: str = "0.0.0.0", port: int = 8000) -> None:
 
     bind_host = env_host if env_host else host
     bind_port = int(env_port) if env_port else port
+
+    # Opt-in GitHub OAuth (see fli/mcp/auth.py). Raises on a half-configured
+    # environment rather than silently serving without auth.
+    from fli.mcp.auth import build_auth_from_env
+
+    auth = build_auth_from_env()
+    if auth is not None:
+        mcp.auth = auth
+    elif bind_host not in ("127.0.0.1", "localhost", "::1"):
+        logging.getLogger(__name__).warning(
+            "MCP HTTP server is listening on %s WITHOUT authentication. Anyone who can "
+            "reach it can run searches from this host's IP. Set FLI_MCP_GITHUB_CLIENT_ID "
+            "and friends (see fli/mcp/auth.py) to require GitHub sign-in.",
+            bind_host,
+        )
 
     mcp.run(transport="http", host=bind_host, port=bind_port)
 

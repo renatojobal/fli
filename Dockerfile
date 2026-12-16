@@ -26,10 +26,15 @@ ENV PYTHONUNBUFFERED=1
 ENV HOST="0.0.0.0"
 ENV PORT="8000"
 
+# FastMCP keeps OAuth client registrations and (encrypted) tokens here when
+# GitHub OAuth is enabled. Mount a volume on it so sign-ins survive redeploys.
+ENV FASTMCP_HOME="/app/data"
+
 EXPOSE 8000
 
 # Run as non-root
-RUN useradd --no-create-home --shell /bin/false appuser
+RUN useradd --no-create-home --shell /bin/false appuser \
+    && mkdir -p /app/data && chown appuser /app/data
 USER appuser
 
 CMD ["fli-mcp-http"]
